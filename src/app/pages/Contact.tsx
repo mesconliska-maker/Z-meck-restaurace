@@ -9,11 +9,19 @@ export function Contact() {
     phone: "",
     message: ""
   });
+  const [opened, setOpened] = useState(false);
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    alert("Děkujeme za vaši zprávu! Brzy se vám ozveme.");
-    setFormData({ name: "", email: "", phone: "", message: "" });
+    // Web zprávy sám neodesílá: otevřeme návštěvníkovi jeho e-mail s předvyplněnou zprávou.
+    const body = [
+      `Jméno: ${formData.name}`,
+      `E-mail: ${formData.email}`,
+      formData.phone && `Telefon: ${formData.phone}`,
+      `\r\n${formData.message}`,
+    ].filter(Boolean).join("\r\n");
+    window.location.href = `mailto:veronikabaumannova@seznam.cz?subject=${encodeURIComponent(`Zpráva z webu – ${formData.name}`)}&body=${encodeURIComponent(body)}`;
+    setOpened(true);
   };
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
@@ -230,6 +238,14 @@ export function Contact() {
                     <Send size={20} />
                     Odeslat zprávu
                   </button>
+
+                  {opened && (
+                    <p role="status" className="rounded-lg border border-green-200 bg-green-50 p-4 text-sm text-green-900">
+                      Otevřeli jsme vám e-mail s předvyplněnou zprávou, stačí ho odeslat. Nic se neotevřelo? Napište na{" "}
+                      <a href="mailto:veronikabaumannova@seznam.cz" className="underline">veronikabaumannova@seznam.cz</a>{" "}
+                      nebo zavolejte na <a href="tel:+420379423483" className="underline">+420 379 423 483</a>.
+                    </p>
+                  )}
 
                   <p className="text-sm text-gray-500 text-center">
                     * Povinné pole
