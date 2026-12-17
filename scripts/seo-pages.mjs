@@ -74,6 +74,18 @@ const template = await readFile(resolve(dist, 'index.html'), 'utf8').catch(() =>
   throw new Error('seo-pages: dist/index.html neexistuje – skript běží až po `vite build` (použijte `npm run build`).')
 })
 
+// Aplikace se vykresluje až v prohlížeči. Kdo JavaScript nespouští (AI vyhledávače), dostane aspoň tento obsah.
+// Při změně adresy, telefonu nebo otevírací doby upravte i tady, v index.html (JSON-LD) a v public/llms.txt.
+const KONTAKT = `<p>Zámecká restaurace, nám. Republiky 66, 346 01 Horšovský Týn. Rezervace stolů pouze telefonicky: <a href="tel:+420379423483">+420 379 423 483</a>, <a href="tel:+420777251953">+420 777 251 953</a>.</p>
+<p>Otevírací doba: pondělí až čtvrtek 11:00–23:00, pátek a sobota 11:00–24:00, neděle 11:00–22:00.</p>`
+const OBSAH = {
+  '/catering': '<p>Zajišťujeme catering na firemní setkání, konference a teambuildingy, na svatby a oslavy a také pravidelné dodávky obědů pro firmy a instituce v okolí. Menu připravíme podle vašich představ. Cenová nabídka je nezávazná.</p>',
+}
+const noscript = (page) => {
+  const odkazy = pages.map((p) => `<li><a href="${p.path}">${esc(p.title.split(' | ')[0])}</a></li>`).join('')
+  return `<noscript><h1>${esc(page.title.split(' | ')[0])}</h1><p>${esc(page.description)}</p>${OBSAH[page.path] ?? ''}${KONTAKT}<ul>${odkazy}</ul></noscript>`
+}
+
 function buildPage(page, { indexable }) {
   const ogTitle = page.ogTitle ?? page.title
   const ogDescription = page.ogDescription ?? page.description
@@ -98,6 +110,8 @@ function buildPage(page, { indexable }) {
     html = removeTag(html, OG_URL, '<meta property="og:url">')
     html = setTag(html, ROBOTS, '<meta name="robots">', metaTag('name', 'robots', 'noindex'))
   }
+
+  if (indexable) html = html.replace('<div id="root"></div>', (root) => root + '\n    ' + noscript(page))
 
   if (page.title.length > TITLE_MAX) warnings.push(`${page.path}: titulek má ${page.title.length} znaků (max. ${TITLE_MAX})`)
   if (page.description.length > DESCRIPTION_MAX) warnings.push(`${page.path}: popis má ${page.description.length} znaků (max. ${DESCRIPTION_MAX})`)
@@ -168,7 +182,7 @@ for (const page of pages) {
   const isHome = page.path === '/'
   const file = isHome ? resolve(dist, 'index.html') : resolve(dist, page.path.slice(1), 'index.html')
   const html = await writePage(file, page, { indexable: true })
-  if (isHome && html !== template) {
+  if (isHome && html.replace(/\n    <noscript>[\s\S]*?<\/noscript>/, '') !== template) {
     warnings.push('hlavička úvodní stránky v index.html se liší od site.config.mjs – do dist/index.html se zapsaly hodnoty ze site.config.mjs')
   }
 }

@@ -35,7 +35,7 @@ export const pages = [
     path: '/',
     title: 'Zámecká restaurace Horšovský Týn | nám. Republiky 66',
     description:
-      'Zámecká restaurace v Horšovském Týně nabízí tradiční českou a mezinárodní kuchyni v historickém prostředí. Otevřeno Po–Čt 11–23, Pá–So 11–24, Ne 11–22. Catering, firemní akce. Rezervace: +420 379 423 483.',
+      'Zámecká restaurace v Horšovském Týně: česká i mezinárodní kuchyně na náměstí. Otevřeno denně od 11 hodin, catering. Rezervace +420 379 423 483.',
     ogTitle: 'Zámecká restaurace Horšovský Týn',
     ogDescription:
       'Tradiční česká a mezinárodní kuchyně v historickém prostředí zámku v Horšovském Týně. Catering, firemní akce, slavnostní příležitosti.',
